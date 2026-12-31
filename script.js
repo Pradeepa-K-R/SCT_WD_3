@@ -2,6 +2,7 @@ let board = ["", "", "", "", "", "", "", "", ""];
 let currentPlayer = "X";
 let gameActive = true;
 let isVsAI = false;
+let aiTimer = null;
 let scores = { X: 0, O: 0, Draws: 0 };
 
 const winConditions = [
@@ -19,18 +20,21 @@ function startGame(aiMode) {
 }
 
 function goToMenu() {
+    clearTimeout(aiTimer);
+    aiTimer = null;
+    gameActive = false;
     document.getElementById('gameView').classList.remove('active');
     document.getElementById('menuView').classList.add('active');
 }
 
 function handleCellClick(e) {
     const index = e.target.getAttribute('data-index');
-    if (board[index] !== "" || !gameActive) return;
+    if (board[index] !== "" || !gameActive || (isVsAI && currentPlayer === "O")) return;
 
     processMove(index);
 
     if (gameActive && isVsAI && currentPlayer === "O") {
-        setTimeout(aiMove, 600);
+        aiTimer = setTimeout(aiMove, 600);
     }
 }
 
@@ -51,6 +55,8 @@ function processMove(index) {
 }
 
 function aiMove() {
+    aiTimer = null;
+    if (!gameActive || !isVsAI || currentPlayer !== 'O') return;
     let empty = board.map((v, i) => v === "" ? i : null).filter(v => v !== null);
     if (empty.length > 0) {
         processMove(empty[Math.floor(Math.random() * empty.length)]);
@@ -90,6 +96,8 @@ function updateScoreBoard() {
 }
 
 function resetBoard() {
+    clearTimeout(aiTimer);
+    aiTimer = null;
     board = ["", "", "", "", "", "", "", "", ""];
     currentPlayer = "X";
     gameActive = true;
